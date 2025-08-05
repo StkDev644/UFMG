@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Time Control</title>
+    <style>
+        :root {
+            --primary-color: #e74c3c;
+            --dark-color: #222;
+            --light-color: #f5f5f5;
+            --shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: white;
+            color: var(--dark-color);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 15px;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            font-size: 2.5rem;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            padding: 20px;
+            border: 1px solid #ddd;
+        }
+
+        .panel-title {
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+            text-align: center;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+        }
+
+        .time-display {
+            font-size: 4rem;
+            text-align: center;
+            margin: 20px 0;
+            font-family: 'Courier New', Courier, monospace;
+            color: var(--dark-color);
+        }
+
+        .timer-input {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .timer-input input {
+            width: 70px;
+            padding: 10px;
+            text-align: center;
+            font-size: 1.2rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+
+        .timer-input span {
+            font-size: 1.5rem;
+            align-self: center;
+            color: var(--primary-color);
+        }
+
+        .btn-group {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #c0392b;
+        }
+
+        .btn-secondary {
+            background-color: var(--dark-color);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background-color: #111;
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            border: 1px solid var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        .btn-outline:hover {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .saved-times {
+            margin-top: 30px;
+        }
+
+        .saved-times h3 {
+            color: var(--primary-color);
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .times-list {
+            list-style: none;
+            max-height: 300px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        .time-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+            align-items: center;
+        }
+
+        .time-item:last-child {
+            border-bottom: none;
+        }
+
+        .time-value {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 1.1rem;
+        }
+
+        .time-name {
+            flex-grow: 1;
+            margin-left: 15px;
+        }
+
+        .time-name input {
+            width: 100%;
+            padding: 5px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+
+        .time-actions {
+            display: flex;
+            gap: 5px;
+        }
+
+        .time-actions button {
+            padding: 5px 10px;
+            font-size: 0.8rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #777;
+            padding: 20px;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary-color);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #c0392b;
+        }
+
+        .tab-container {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            position: relative;
+            color: #777;
+        }
+
+        .tab.active {
+            color: var(--primary-color);
+        }
+
+        .tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background-color: var(--primary-color);
+        }
+
+        .content-section {
+            display: none;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        .countdown-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background-color: var(--dark-color);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 5px;
+            box-shadow: var(--shadow);
+            text-align: center;
+            z-index: 100;
+        }
+
+        .countdown-title {
+            color: var(--primary-color);
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .countdown-value {
+            font-family: 'Courier New', Courier, monospace;
+        }
+
+        .notes-section {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: var(--light-color);
+            border-radius: 8px;
+        }
+
+        .notes-title {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .notes-textarea {
+            width: 100%;
+            height: 150px;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            resize: vertical;
+            font-family: inherit;
+        }
+    </style>
+</head>
+<body>
+    <div class="countdown-container">
+        <div class="countdown-title">Próximos eventos</div>
+        <div class="countdown-value" id="nov9-countdown"></div>
+        <div class="countdown-value" id="nov16-countdown"></div>
+    </div>
+
+    <header>
+        <h1>Temporizador</h1>
+        <img src="image/ufmg-logo-0.png" alt="UFMG png" width="170" height="170">
+    </header>
+
+    <div class="container">
+        <div class="panel">
+            <div class="panel-title">Cronômetro</div>
+            <div class="time-display" id="stopwatch-display">00:00:00.000</div>
+            <div class="btn-group">
+                <button class="btn-primary" id="start-stopwatch">Iniciar</button>
+                <button class="btn-secondary" id="pause-stopwatch" disabled>Pausar</button>
+                <button class="btn-outline" id="reset-stopwatch">Resetar</button>
+                <button class="btn-primary" id="save-stopwatch" disabled>Salvar</button>
+            </div>
+
+            <div class="saved-times">
+                <h3>Tempos Salvos</h3>
+                <ul class="times-list" id="stopwatch-times-list">
+                    <li class="empty-state">Nenhum tempo salvo ainda</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-title">Timer</div>
+            <div class="time-display" id="timer-display">00:00:00</div>
+            
+            <div class="timer-input">
+                <input type="number" id="hours-input" min="0" max="23" value="0" placeholder="HH">
+                <span>:</span>
+                <input type="number" id="minutes-input" min="0" max="59" value="0" placeholder="MM">
+                <span>:</span>
+                <input type="number" id="seconds-input" min="0" max="59" value="0" placeholder="SS">
+            </div>
+
+            <div class="btn-group">
+                <button class="btn-primary" id="start-timer">Iniciar</button>
+                <button class="btn-secondary" id="pause-timer" disabled>Pausar</button>
+                <button class="btn-outline" id="reset-timer">Resetar</button>
+            </div>
+
+            <div class="tab-container">
+                <div class="tab active" data-tab="presets">Presets</div>
+                <div class="tab" data-tab="saved">Salvos</div>
+            </div>
+
+            <div class="content-section active" id="presets-section">
+                <div class="btn-group">
+                    <button class="btn-outline" data-timer-preset="5">5 segundos</button>
+                    <button class="btn-outline" data-timer-preset="30">30 segundos</button>
+                    <button class="btn-outline" data-timer-preset="60">1 minuto</button>
+                </div>
+            </div>
+
+            <div class="content-section" id="saved-section">
+                <ul class="times-list" id="timer-times-list">
+                    <li class="empty-state">Nenhum timer salvo ainda</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    </div>
+
+    <div class="notes-section" style="max-width: 1000px; margin: 0 auto; margin-top: 30px;">
+        <h3 class="notes-title">Anotações</h3>
+        <textarea class="notes-textarea" id="app-notes" placeholder="Adicione suas anotações aqui...">${localStorage.getItem('appNotes') || ''}</textarea>
+    </div>
+
+    <script>
+        // Stopwatch functionality
+        const stopwatchDisplay = document.getElementById('stopwatch-display');
+        const startStopwatchBtn = document.getElementById('start-stopwatch');
+        const pauseStopwatchBtn = document.getElementById('pause-stopwatch');
+        const resetStopwatchBtn = document.getElementById('reset-stopwatch');
+        const saveStopwatchBtn = document.getElementById('save-stopwatch');
+        const stopwatchTimesList = document.getElementById('stopwatch-times-list');
+
+        let stopwatchInterval;
+        let stopwatchTime = 0;
+        let stopwatchRunning = false;
+        const savedStopwatchTimes = JSON.parse(localStorage.getItem('stopwatchTimes')) || [];
+
+        function updateStopwatchDisplay() {
+            const hours = Math.floor(stopwatchTime / 3600000);
+            const minutes = Math.floor((stopwatchTime % 3600000) / 60000);
+            const seconds = Math.floor((stopwatchTime % 60000) / 1000);
+            const milliseconds = stopwatchTime % 1000;
+
+            stopwatchDisplay.textContent = 
+                `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}.${milliseconds.toString().padStart(3, '0')}`;
+        }
+
+        function startStopwatch() {
+            if (!stopwatchRunning) {
+                stopwatchRunning = true;
+                startStopwatchBtn.disabled = true;
+                pauseStopwatchBtn.disabled = false;
+                saveStopwatchBtn.disabled = true;
+                const startTime = Date.now() - stopwatchTime;
+                stopwatchInterval = setInterval(() => {
+                    stopwatchTime = Date.now() - startTime;
+                    updateStopwatchDisplay();
+                }, 10);
+            }
+        }
+
+        function pauseStopwatch() {
+            if (stopwatchRunning) {
+                stopwatchRunning = false;
+                clearInterval(stopwatchInterval);
+                startStopwatchBtn.disabled = false;
+                pauseStopwatchBtn.disabled = true;
+                saveStopwatchBtn.disabled = false;
+            }
+        }
+
+        function resetStopwatch() {
+            stopwatchRunning = false;
+            clearInterval(stopwatchInterval);
+            stopwatchTime = 0;
+            updateStopwatchDisplay();
+            startStopwatchBtn.disabled = false;
+            pauseStopwatchBtn.disabled = true;
+            saveStopwatchBtn.disabled = true;
+        }
+
+        function saveStopwatchTime() {
+            const timeValue = stopwatchDisplay.textContent;
+            const newTime = {
+                id: Date.now(),
+                value: timeValue,
+                name: `Tempo ${savedStopwatchTimes.length + 1}`
+            };
+            
+            savedStopwatchTimes.unshift(newTime);
+            localStorage.setItem('stopwatchTimes', JSON.stringify(savedStopwatchTimes));
+            renderStopwatchTimes();
+            saveStopwatchBtn.disabled = true;
+        }
+
+        function renderStopwatchTimes() {
+            if (savedStopwatchTimes.length === 0) {
+                stopwatchTimesList.innerHTML = '<li class="empty-state">Nenhum tempo salvo ainda</li>';
+                return;
+            }
+
+            stopwatchTimesList.innerHTML = savedStopwatchTimes.map(time => `
+                <li class="time-item">
+                    <span class="time-value">${time.value}</span>
+                    <div class="time-name">
+                        <input type="text" value="${time.name}" data-id="${time.id}" class="time-name-input">
+                    </div>
+                    <div class="time-actions">
+                        <button class="btn-outline" data-id="${time.id}" onclick="deleteStopwatchTime(${time.id})">Excluir</button>
+                    </div>
+                </li>
+            `).join('');
+
+            // Add event listeners for name changes
+            document.querySelectorAll('.time-name-input').forEach(input => {
+                input.addEventListener('change', (e) => {
+                    const id = parseInt(e.target.dataset.id);
+                    const newName = e.target.value;
+                    const timeIndex = savedStopwatchTimes.findIndex(t => t.id === id);
+                    if (timeIndex !== -1) {
+                        savedStopwatchTimes[timeIndex].name = newName;
+                        localStorage.setItem('stopwatchTimes', JSON.stringify(savedStopwatchTimes));
+                    }
+                });
+            });
+        }
+
+        function deleteStopwatchTime(id) {
+            const timeIndex = savedStopwatchTimes.findIndex(t => t.id === id);
+            if (timeIndex !== -1) {
+                savedStopwatchTimes.splice(timeIndex, 1);
+                localStorage.setItem('stopwatchTimes', JSON.stringify(savedStopwatchTimes));
+                renderStopwatchTimes();
+            }
+        }
+
+        // Timer functionality
+        const timerDisplay = document.getElementById('timer-display');
+        const hoursInput = document.getElementById('hours-input');
+        const minutesInput = document.getElementById('minutes-input');
+        const secondsInput = document.getElementById('seconds-input');
+        const startTimerBtn = document.getElementById('start-timer');
+        const pauseTimerBtn = document.getElementById('pause-timer');
+        const resetTimerBtn = document.getElementById('reset-timer');
+        const timerTimesList = document.getElementById('timer-times-list');
+        const presetButtons = document.querySelectorAll('[data-timer-preset]');
+        const tabs = document.querySelectorAll('.tab');
+        const contentSections = document.querySelectorAll('.content-section');
+
+        let timerInterval;
+        let timerTime = 0;
+        let timerRunning = false;
+        let timerEndTime = 0;
+        const savedTimerTimes = JSON.parse(localStorage.getItem('timerTimes')) || [];
+
+        function updateTimerDisplay() {
+            const hours = Math.floor(timerTime / 3600000);
+            const minutes = Math.floor((timerTime % 3600000) / 60000);
+            const seconds = Math.floor((timerTime % 60000) / 1000);
+
+            timerDisplay.textContent = 
+                `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        function updateTimerInputs() {
+            const hours = Math.floor(timerTime / 3600000);
+            const minutes = Math.floor((timerTime % 3600000) / 60000);
+            const seconds = Math.floor((timerTime % 60000) / 1000);
+
+            hoursInput.value = hours;
+            minutesInput.value = minutes;
+            secondsInput.value = seconds;
+        }
+
+        function setTimerFromInputs() {
+            const hours = parseInt(hoursInput.value) || 0;
+            const minutes = parseInt(minutesInput.value) || 0;
+            const seconds = parseInt(secondsInput.value) || 0;
+
+            timerTime = (hours * 3600000) + (minutes * 60000) + (seconds * 1000);
+            updateTimerDisplay();
+        }
+
+        function startTimer() {
+            if (!timerRunning && timerTime > 0) {
+                timerRunning = true;
+                startTimerBtn.disabled = true;
+                pauseTimerBtn.disabled = false;
+                resetTimerBtn.disabled = true;
+                timerEndTime = Date.now() + timerTime;
+
+                timerInterval = setInterval(() => {
+                    const currentTime = Date.now();
+                    const remainingTime = timerEndTime - currentTime;
+
+                    if (remainingTime <= 0) {
+                        timerTime = 0;
+                        updateTimerDisplay();
+                        clearInterval(timerInterval);
+                        timerRunning = false;
+                        startTimerBtn.disabled = false;
+                        pauseTimerBtn.disabled = true;
+                        resetTimerBtn.disabled = false;
+                        alert('Tempo esgotado!');
+                    } else {
+                        timerTime = remainingTime;
+                        updateTimerDisplay();
+                    }
+                }, 10);
+            }
+        }
+
+        function pauseTimer() {
+            if (timerRunning) {
+                timerRunning = false;
+                clearInterval(timerInterval);
+                startTimerBtn.disabled = false;
+                pauseTimerBtn.disabled = true;
+                resetTimerBtn.disabled = false;
+            }
+        }
+
+        function resetTimer() {
+            timerRunning = false;
+            clearInterval(timerInterval);
+            setTimerFromInputs();
+            startTimerBtn.disabled = false;
+            pauseTimerBtn.disabled = true;
+            resetTimerBtn.disabled = false;
+        }
+
+        function saveTimerTime(hours, minutes, seconds) {
+            const timeValue = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            const newTime = {
+                id: Date.now(),
+                hours: hours,
+                minutes: minutes,
+                seconds: seconds,
+                name: `Timer ${savedTimerTimes.length + 1}`
+            };
+            
+            savedTimerTimes.unshift(newTime);
+            localStorage.setItem('timerTimes', JSON.stringify(savedTimerTimes));
+            renderTimerTimes();
+        }
+
+        function renderTimerTimes() {
+            if (savedTimerTimes.length === 0) {
+                timerTimesList.innerHTML = '<li class="empty-state">Nenhum timer salvo ainda</li>';
+                return;
+            }
+
+            timerTimesList.innerHTML = savedTimerTimes.map(time => `
+                <li class="time-item">
+                    <span class="time-value">${time.hours.toString().padStart(2, '0')}:${time.minutes.toString().padStart(2, '0')}:${time.seconds.toString().padStart(2, '0')}</span>
+                    <div class="time-name">
+                        <input type="text" value="${time.name}" data-id="${time.id}" class="time-name-input">
+                    </div>
+                    <div class="time-actions">
+                        <button class="btn-outline" onclick="useTimerTime(${time.id})">Usar</button>
+                        <button class="btn-outline" data-id="${time.id}" onclick="deleteTimerTime(${time.id})">Excluir</button>
+                    </div>
+                </li>
+            `).join('');
+
+            // Add event listeners for name changes
+            document.querySelectorAll('.time-name-input').forEach(input => {
+                input.addEventListener('change', (e) => {
+                    const id = parseInt(e.target.dataset.id);
+                    const newName = e.target.value;
+                    const timeIndex = savedTimerTimes.findIndex(t => t.id === id);
+                    if (timeIndex !== -1) {
+                        savedTimerTimes[timeIndex].name = newName;
+                        localStorage.setItem('timerTimes', JSON.stringify(savedTimerTimes));
+                    }
+                });
+            });
+        }
+
+        function useTimerTime(id) {
+            const time = savedTimerTimes.find(t => t.id === id);
+            if (time) {
+                hoursInput.value = time.hours;
+                minutesInput.value = time.minutes;
+                secondsInput.value = time.seconds;
+                setTimerFromInputs();
+            }
+        }
+
+        function deleteTimerTime(id) {
+            const timeIndex = savedTimerTimes.findIndex(t => t.id === id);
+            if (timeIndex !== -1) {
+                savedTimerTimes.splice(timeIndex, 1);
+                localStorage.setItem('timerTimes', JSON.stringify(savedTimerTimes));
+                renderTimerTimes();
+            }
+        }
+
+        // Preset buttons
+        presetButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const seconds = parseInt(button.dataset.timerPreset);
+                timerTime = seconds * 1000;
+                updateTimerDisplay();
+                updateTimerInputs();
+            });
+        });
+
+        // Tab switching
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                const tabName = tab.dataset.tab;
+                
+                tabs.forEach(t => t.classList.remove('active'));
+                contentSections.forEach(s => s.classList.remove('active'));
+                
+                tab.classList.add('active');
+                document.getElementById(`${tabName}-section`).classList.add('active');
+            });
+        });
+
+        // Event listeners
+        startStopwatchBtn.addEventListener('click', startStopwatch);
+        pauseStopwatchBtn.addEventListener('click', pauseStopwatch);
+        resetStopwatchBtn.addEventListener('click', resetStopwatch);
+        saveStopwatchBtn.addEventListener('click', saveStopwatchTime);
+
+        startTimerBtn.addEventListener('click', startTimer);
+        pauseTimerBtn.addEventListener('click', pauseTimer);
+        resetTimerBtn.addEventListener('click', resetTimer);
+
+        hoursInput.addEventListener('change', setTimerFromInputs);
+        minutesInput.addEventListener('change', setTimerFromInputs);
+        secondsInput.addEventListener('change', setTimerFromInputs);
+
+        // Countdown functionality
+        function updateCountdowns() {
+            const now = new Date();
+            const currentYear = now.getFullYear();
+            
+            // November 9 countdown
+            const nov9 = new Date(currentYear, 10, 9); // Month is 0-indexed
+            const nov9diff = nov9 - now;
+            
+            // November 16 countdown
+            const nov16 = new Date(currentYear, 10, 16);
+            const nov16diff = nov16 - now;
+            
+            function formatDaysLeft(ms) {
+                const days = Math.floor(ms / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((ms % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                return `${days}d ${hours}h`;
+            }
+            
+            document.getElementById('nov9-countdown').textContent = `9 Nov: ${formatDaysLeft(nov9diff)}`;
+            document.getElementById('nov16-countdown').textContent = `16 Nov: ${formatDaysLeft(nov16diff)}`;
+        }
+        
+        // Update countdowns immediately and then every hour
+        updateCountdowns();
+        setInterval(updateCountdowns, 3600000);
+
+        // Notes functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const appNotes = document.getElementById('app-notes');
+            const savedNotes = localStorage.getItem('appNotes');
+            if (savedNotes) {
+                appNotes.value = savedNotes;
+            }
+            
+            appNotes.addEventListener('input', function() {
+                localStorage.setItem('appNotes', this.value);
+            });
+        });
+
+        // Initialize
+        updateStopwatchDisplay();
+        updateTimerDisplay();
+        renderStopwatchTimes();
+        renderTimerTimes();
+    </script>
+</body>
+</html>
